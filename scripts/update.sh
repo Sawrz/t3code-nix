@@ -22,6 +22,20 @@ require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "missing required tool: $1"
 }
 
+replace_in_file() {
+  local file="$1"
+  local pattern="$2"
+  local replacement="$3"
+
+  PATTERN="$pattern" REPLACEMENT="$replacement" perl -0pi -e '
+    BEGIN {
+      $pattern = $ENV{"PATTERN"};
+      $replacement = $ENV{"REPLACEMENT"};
+    }
+    s/$pattern/$replacement/g;
+  ' "$file"
+}
+
 ensure_repo_root() {
   cd "$ROOT_DIR"
   [ -f flake.nix ] || fail "run from repository root"
@@ -113,6 +127,23 @@ cli_package_ready() {
   curl -sSfLI "$tarball" >/dev/null
 }
 
+normalize_npm_package_json() {
+  local package_json="$1"
+  local normalized_json="${package_json}.tmp"
+
+  jq '
+    if .overrides then
+      .overrides |= with_entries(
+        select((.key | contains(">") | not) and (.value != "-"))
+      )
+      | if (.overrides | length) == 0 then del(.overrides) else . end
+    else
+      .
+    end
+  ' "$package_json" > "$normalized_json"
+  mv "$normalized_json" "$package_json"
+}
+
 version_is_ready() {
   local release_json="$1"
   local version="$2"
@@ -131,6 +162,7 @@ write_upstream_cli_package_files() {
   tar -xzf "$tmpdir/package.tgz" -C "$tmpdir"
 
   mkdir -p npm
+  normalize_npm_package_json "$tmpdir/package/package.json"
   cp "$tmpdir/package/package.json" npm/package.json
 
   log "generating package-lock.json for ${version}"
@@ -147,18 +179,18 @@ update_desktop_package() {
   local darwin_x64_hash="$3"
   local darwin_arm64_hash="$4"
 
-  sed -i "s|version = \".*\";|version = \"${version}\";|" package.nix
-  sed -i "s|linuxHash = \".*\";|linuxHash = \"${linux_hash}\";|" package.nix
-  sed -i "s|darwinX64Hash = \".*\";|darwinX64Hash = \"${darwin_x64_hash}\";|" package.nix
-  sed -i "s|darwinArm64Hash = \".*\";|darwinArm64Hash = \"${darwin_arm64_hash}\";|" package.nix
+  replace_in_file package.nix 'version = "[^"]*";' "version = \"${version}\";"
+  replace_in_file package.nix 'linuxHash = "[^"]*";' "linuxHash = \"${linux_hash}\";"
+  replace_in_file package.nix 'darwinX64Hash = "[^"]*";' "darwinX64Hash = \"${darwin_x64_hash}\";"
+  replace_in_file package.nix 'darwinArm64Hash = "[^"]*";' "darwinArm64Hash = \"${darwin_arm64_hash}\";"
 }
 
 update_cli_package() {
   local version="$1"
   local hash="$2"
 
-  sed -i "s|version = \".*\";|version = \"${version}\";|" package-cli.nix
-  sed -i "s|hash = \".*\";|hash = \"${hash}\";|" package-cli.nix
+  replace_in_file package-cli.nix 'version = "[^"]*";' "version = \"${version}\";"
+  replace_in_file package-cli.nix 'hash = "[^"]*";' "hash = \"${hash}\";"
 }
 
 validate() {
@@ -216,6 +248,7 @@ main() {
   require_tool jq
   require_tool nix
   require_tool npm
+  require_tool perl
   require_tool tar
 
   local release_json current latest linux_asset darwin_x64_asset darwin_arm64_asset

@@ -29,12 +29,12 @@ let
 in
 buildNpmPackage rec {
   pname = "t3-cli";
-  version = "0.0.24";
+  version = "0.0.27";
   nodejs = nodejs_22;
 
   src = fetchurl {
     url = "https://registry.npmjs.org/t3/-/t3-${version}.tgz";
-    hash = "sha512-QnjrGWX7ugy6usNkysOCaEYbT2aTL+C+Weo8pHdkbl0H0CEIf0LqRcALQBHwE0zpguCr/9S95zm0aMr4gzU32A==";
+    hash = "sha512-quBdb42BXXKXxyfqIFEnvCYrMndzw92JbAoIPkDZr2aiGfRyLT+nyvDjcJjK2IHSO9ZczEmda1Fx8spBIEX/HA==";
   };
 
   sourceRoot = "package";

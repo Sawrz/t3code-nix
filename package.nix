@@ -11,10 +11,10 @@
 
 let
   pname = "t3code";
-  version = "0.0.24";
-  linuxHash = "sha256-t8KYAtaQKWmCVOOwvHByosYoqb0Ji35Qe4m+8Gtp/+k=";
-  darwinX64Hash = "sha256-sUn07UxtBbly3C6RsDPi2nWSFRtSe5cq5kXH4AdEFqU=";
-  darwinArm64Hash = "sha256-+tJJuna5oCeFUjr+sVBhK/ISw6Jg4uQAqihrW/DHrfM=";
+  version = "0.0.27";
+  linuxHash = "sha256-ALkm7wSVbDlZR7TWVag3NRbP1kvGJQqmpR1mmZvSCAU=";
+  darwinX64Hash = "sha256-d1OT1tH6tGid5MS2T2a1X/xqxDapv5M2rKl/VteUioc=";
+  darwinArm64Hash = "sha256-2teOphbCdl1mQHFvDUK+qVdBdwHD/9uu/lY4VmRf1hU=";
 
   commonMeta = {
     description = "T3 Code desktop app packaged from upstream release artifacts";
